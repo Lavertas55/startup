@@ -22,7 +22,7 @@ const { createMongoReminderDao } = require("./features/reminders/data-access/rem
 
 const authCookieName = 'token';
 
-function buildContainer() {
+function buildContainer(updates) {
     const dbConnection = getDatabaseConnection();
 
     const authDao = createMongoAuthDao(dbConnection);
@@ -38,9 +38,9 @@ function buildContainer() {
     const reminderService = createRemindersService(reminderDao);
 
     const authHandlers = createAuthHandlers(authService, authCookieName);
-    const courseHandlers = createCourseHandlers(courseService);
-    const studentHandlers = createStudentHandlers(studentService, courseService);
-    const contactHandlers = createContactHandlers(contactService);
+    const courseHandlers = createCourseHandlers(courseService, updates);
+    const studentHandlers = createStudentHandlers(studentService, courseService, updates);
+    const contactHandlers = createContactHandlers(contactService, updates);
     const reminderHandlers = createReminderHandlers(reminderService);
 
     const reminderScheduler = reminderService.createReminderScheduler(reminderDao, courseDao);

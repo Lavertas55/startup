@@ -4,12 +4,12 @@ const express = require('express');
 const { buildContainer } = require('./build');
 const { errorHandler } = require('./utils');
 
-function createServer() {
+function createServer(updates) {
 
     const app = express();
     
     // Build Handlers
-    const { authHandlers, courseHandlers, studentHandlers, contactHandlers, reminderHandlers } = buildContainer();
+    const { authHandlers, courseHandlers, studentHandlers, contactHandlers, reminderHandlers } = buildContainer(updates);
 
     // Register Middleware
     app.use(express.json());
