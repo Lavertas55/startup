@@ -19,6 +19,7 @@ import { Course } from './courses/course';
 import { Students } from './students/students';
 import { Student } from './students/student';
 import { Contact } from './students/contact';
+import { WebSocketProvider } from './utils/websocket-client';
 
 export default function App() {
     return <BrowserRouter><AppRoutes /></BrowserRouter>;
@@ -103,6 +104,7 @@ function AppRoutes() {
     }
 
     return (
+        <WebSocketProvider authenticated={authState === AuthState.Authenticated}>
             <div className="body bg-dark text-light">
                 <Header authState={ authState } onAuthChange= { onAuthChange } />
                 
@@ -134,6 +136,7 @@ function AppRoutes() {
 
                 <Footer />
             </div>
+        </WebSocketProvider>
     );
 }
 
