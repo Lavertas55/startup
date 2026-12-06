@@ -1,18 +1,25 @@
-function createStudentHandlers(studentService, courseService) {
+function createStudentHandlers(studentService, courseService, updates) {
     return {
         async addStudentHandler(req, res) {
+            const classes = Array.isArray(req.body.classes)
+                ? req.body.classes
+                : (req.body.classes ? [req.body.classes] : []);
             const student = await studentService.addStudent(
                 req.body.id,
                 req.body.name,
-                req.body.classes
+                classes
             );
 
-            if (req.body.classes.length !== 0) {
-                for (course of req.body.classes) {
+            if (classes.length !== 0) {
+                for (const course of classes) {
                     await courseService.registerStudent(course, student.id);
                 }
             }
 
+            updates.publish('student', student.id);
+            for (const course of classes) {
+                updates.publish('course', course);
+            }
             res.status(204).end();
         },
 
