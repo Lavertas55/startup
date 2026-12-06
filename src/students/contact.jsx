@@ -4,6 +4,7 @@ import { ContactInfo } from "../components/contacts/contactInfo";
 import { EditContactForm } from "../components/contacts/editContactForm";
 import { useParams } from 'react-router-dom';
 import { apiFetch } from '../utils/api-fetch';
+import { useWebSocketSubscription } from '../utils/websocket-client';
 import { MessageDialog } from '../components/shared/messageDialog';
 
 async function fetchContact(contactId) {
@@ -32,6 +33,12 @@ export function Contact() {
             });
     }, [contactId]);
 
+    const handleSocketError = React.useCallback(() => {
+        if (activeRef.current) {
+            setError('⚠ WebSocket connection failed. Live contact updates are unavailable.');
+        }
+    }, []);
+
     React.useEffect(() => {
         activeRef.current = true;
         refreshContact();
@@ -40,6 +47,7 @@ export function Contact() {
         };
     }, [refreshContact]);
 
+    useWebSocketSubscription('contact', contactId, refreshContact, handleSocketError);
 
     return (
         <main className="container-fluid bg-secondary text-center">
