@@ -20,7 +20,7 @@ export function ContactInfo({ contact, onToggle }) {
             <div className="card-header">
                 <div className="table-title-container">
                     <div className="table-title">
-                        <h1>{student?.name ?? contact.student}</h1>
+                        <h1>{student?.name ?? ''}</h1>
 
                         <div className="table-subtitle">
                             <h4>NetID: {contact.student}</h4>
