@@ -4,7 +4,7 @@ const express = require('express');
 const { buildContainer } = require('./build');
 const { errorHandler } = require('./utils');
 
-function createServer(port) {
+function createServer() {
 
     const app = express();
     
