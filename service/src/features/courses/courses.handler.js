@@ -1,4 +1,4 @@
-function createCourseHandlers(classService) {
+function createCourseHandlers(classService, updates) {
     return {
         async addCourseHandler(req, res) {
             await classService.addCourse(
@@ -7,6 +7,7 @@ function createCourseHandlers(classService) {
                 req.body.webhookUrl
             );
 
+            updates.publish('course', req.body.courseCode);
             res.status(204).end();
         },
 
