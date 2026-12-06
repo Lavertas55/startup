@@ -26,28 +26,58 @@ export default function App() {
 
 function AppRoutes() {
     const navigate = useNavigate();
-    const [userName, setUserName] = React.useState(localStorage.getItem('userName') || '');
+    const [userName, setUserName] = React.useState(() => localStorage.getItem('userName') || '');
     const [authState, setAuthState] = React.useState(userName ? AuthState.Unknown : AuthState.Unauthenticated);
     const location = useLocation();
+    const authValidationIdRef = React.useRef(0);
 
     React.useEffect(() => {
-        if (!userName) return;
+        if (!userName || authState !== AuthState.Unknown) return;
+        const validationId = ++authValidationIdRef.current;
+        const controller = new AbortController();
         let active = true;
-        fetch('/api/auth/validate')
+
+        fetch('/api/auth/validate', { signal: controller.signal })
             .then((response) => {
-                if (!active) return;
+                if (!active || validationId !== authValidationIdRef.current) return;
                 if (response.status === 401) {
                     localStorage.removeItem('userName');
                     setUserName('');
                     setAuthState(AuthState.Unauthenticated);
                 } else if (response.ok) {
                     setAuthState(AuthState.Authenticated);
+                } else {
+                    setAuthState(AuthState.Unauthenticated);
                 }
             })
-            .catch(() => {
-                if (active) setAuthState(AuthState.Unauthenticated);
+            .catch((error) => {
+                if (active && error.name !== 'AbortError' && validationId === authValidationIdRef.current) {
+                    setAuthState(AuthState.Unauthenticated);
+                }
             });
-        return () => { active = false; };
+        return () => {
+            active = false;
+            controller.abort();
+        };
+    }, [userName, authState]);
+
+    React.useEffect(() => {
+        function handleStorage(event) {
+            if (event.key !== 'userName') return;
+
+            authValidationIdRef.current++;
+            if (!event.newValue) {
+                setUserName('');
+                setAuthState(AuthState.Unauthenticated);
+                return;
+            }
+
+            setUserName(event.newValue);
+            setAuthState(AuthState.Unknown);
+        }
+
+        window.addEventListener('storage', handleStorage);
+        return () => window.removeEventListener('storage', handleStorage);
     }, []);
 
     React.useEffect(() => {
