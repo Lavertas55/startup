@@ -6,19 +6,40 @@ import { useParams } from 'react-router-dom';
 import { apiFetch } from '../utils/api-fetch';
 import { MessageDialog } from '../components/shared/messageDialog';
 
+async function fetchContact(contactId) {
+    const response = await apiFetch(`/api/contact/${encodeURIComponent(contactId)}`);
+    if (!response.ok) {
+        const body = await response.json();
+        throw new Error(body.msg || 'Failed to load contact.');
+    }
+    return response.json();
+}
+
 export function Contact() {
     const [formVisible, setFormVisible] = React.useState(false);
     const { contactId } = useParams();
     const [contact, setContact] = React.useState(null);
     const [error, setError] = React.useState(null);
-    React.useEffect(() => {
-        apiFetch(`/api/contact/${encodeURIComponent(contactId)}`)
-            .then(async (response) => {
-                if (!response.ok) throw new Error((await response.json()).msg || 'Failed to load contact.');
-                setContact(await response.json());
+    const activeRef = React.useRef(false);
+
+    const refreshContact = React.useCallback(() => {
+        fetchContact(contactId)
+            .then((updatedContact) => {
+                if (activeRef.current) setContact(updatedContact);
             })
-            .catch((err) => setError(`⚠ Error: ${err.message}`));
+            .catch((err) => {
+                if (activeRef.current) setError(`⚠ Error: ${err.message}`);
+            });
     }, [contactId]);
+
+    React.useEffect(() => {
+        activeRef.current = true;
+        refreshContact();
+        return () => {
+            activeRef.current = false;
+        };
+    }, [refreshContact]);
+
 
     return (
         <main className="container-fluid bg-secondary text-center">
