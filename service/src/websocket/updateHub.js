@@ -1,4 +1,5 @@
 const allowedEntities = new Set(['course', 'student', 'contact']);
+const wildcardEntities = new Set(['course', 'student']);
 const getPoolKey = (entity, id) => `${entity}:${id}`;
 
 function createUpdateHub() {
@@ -20,7 +21,7 @@ function createUpdateHub() {
         subscribe(socket, entity, id) {
             if (!allowedEntities.has(entity)) return false;
             if (typeof id !== 'string' || id.length === 0 || id.length > 128) return false;
-            if (id === '*' && entity !== 'student') return false;
+            if (id === '*' && !wildcardEntities.has(entity)) return false;
 
             const key = getPoolKey(entity, id);
             if (socket.subscriptions.has(key)) return true;
@@ -40,8 +41,8 @@ function createUpdateHub() {
             if (!allowedEntities.has(entity) || typeof id !== 'string' || id.length === 0) return;
 
             const sockets = new Set(subscriberPools.get(getPoolKey(entity, id)) || []);
-            if (entity === 'student') {
-                for (const socket of subscriberPools.get(getPoolKey('student', '*')) || []) {
+            if (wildcardEntities.has(entity)) {
+                for (const socket of subscriberPools.get(getPoolKey(entity, '*')) || []) {
                     sockets.add(socket);
                 }
             }
