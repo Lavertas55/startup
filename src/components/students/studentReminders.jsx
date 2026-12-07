@@ -23,7 +23,7 @@ async function fetchStudentReminders(studentId) {
         .sort((a, b) => b.timestamp.localeCompare(a.timestamp));
 }
 
-export function StudentReminders() {
+export function StudentReminders({ refreshKey }) {
     const { studentId } = useParams();
     const [reminders, setReminders] = React.useState([]);
     const [displayError, setDisplayError] = React.useState(null);
@@ -31,6 +31,7 @@ export function StudentReminders() {
     const [courses, setCourses] = React.useState([]);
     const [courseId, setCourseId] = React.useState('');
 
+    // TODO(v2): Publish student updates for reminder changes so other tabs refresh this list.
     React.useEffect(() => {
         apiFetch(`/api/student/${encodeURIComponent(studentId)}`)
             .then(async (response) => {
@@ -46,7 +47,7 @@ export function StudentReminders() {
         fetchStudentReminders(studentId)
             .then(setReminders)
             .catch((error) => setDisplayError(`⚠ Error: ${error.message}`));
-    }, [studentId]);
+    }, [studentId, refreshKey]);
 
     const reminderRows = [];
     if (reminders.length) {

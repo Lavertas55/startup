@@ -20,15 +20,15 @@ async function fetchStudentContacts(studentId) {
     return contacts;
 }
 
-export function StudentContacts() {
+export function StudentContacts({ refreshKey }) {
     const { studentId } = useParams();
 
     const [formVisible, setFormVisible] = React.useState(false);
     const [displayError, setDisplayError] = React.useState(null);
     const [contacts, setContacts] = React.useState([]);
-    const [courses, setCourses] = React.useState([]);
 
     const [student, setStudent] = React.useState(null);
+    const courses = student?.courses || [];
 
     const [timestamp, setTimestamp] = React.useState(currentDateTime);
     const [instructor, setInstructor] = React.useState("");
@@ -44,13 +44,7 @@ export function StudentContacts() {
         fetchStudentContacts(studentId)
             .then(setContacts)
             .catch((error) => setDisplayError(`⚠ Error: ${error.message}`));
-    }, [studentId]);
-
-    React.useEffect(() => {
-        if (student) {
-            setCourses(student['courses']);
-        }
-    }, [student]);
+    }, [studentId, refreshKey]);
 
     const contactRows = [];
     if (contacts.length) {
