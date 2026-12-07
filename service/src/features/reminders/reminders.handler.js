@@ -1,4 +1,4 @@
-function createReminderHandlers(reminderService) {
+function createReminderHandlers(reminderService, updates) {
     return {
         async getReminderHandler(req, res) {
             const reminder = await reminderService.getReminder(req.params.id);
@@ -19,12 +19,15 @@ function createReminderHandlers(reminderService) {
                 req.body.courseId
             );
 
+            updates.publish('student', req.body.studentId);
             res.status(204).end();
         },
 
         async deleteReminderHandler(req, res) {
+            const reminder = await reminderService.getReminder(req.params.id);
             await reminderService.removeReminder(req.params.id);
 
+            if (reminder?.student) updates.publish('student', reminder.student);
             res.status(204).end();
         }
     };

@@ -31,7 +31,6 @@ export function StudentReminders({ refreshKey }) {
     const [courses, setCourses] = React.useState([]);
     const [courseId, setCourseId] = React.useState('');
 
-    // TODO(v2): Publish student updates for reminder changes so other tabs refresh this list.
     React.useEffect(() => {
         apiFetch(`/api/student/${encodeURIComponent(studentId)}`)
             .then(async (response) => {

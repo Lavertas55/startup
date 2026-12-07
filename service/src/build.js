@@ -41,9 +41,9 @@ function buildContainer(updates) {
     const courseHandlers = createCourseHandlers(courseService, updates);
     const studentHandlers = createStudentHandlers(studentService, courseService, updates);
     const contactHandlers = createContactHandlers(contactService, updates);
-    const reminderHandlers = createReminderHandlers(reminderService);
+    const reminderHandlers = createReminderHandlers(reminderService, updates);
 
-    const reminderScheduler = reminderService.createReminderScheduler(reminderDao, courseDao);
+    const reminderScheduler = reminderService.createReminderScheduler(reminderDao, courseDao, updates);
     const reminderTimer = setInterval(
         reminderScheduler.processDueReminders,
         15000

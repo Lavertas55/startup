@@ -24,7 +24,7 @@ function createRemindersService(reminderDao) {
             await reminderDao.updateReminder(id, updates);
         },
 
-        createReminderScheduler(reminderDao, courseDao) {
+        createReminderScheduler(reminderDao, courseDao, updates) {
 
             return {
                 async processDueReminders() {
@@ -64,6 +64,10 @@ function createRemindersService(reminderDao) {
                 
                         const { _id, ...rest } = reminder;
                         await reminderDao.updateReminder(_id, rest);
+
+                        if (reminder.delivered || reminder.attempts >= 3) {
+                            updates.publish('student', reminder.student);
+                        }
                     }
                 }
             }
