@@ -137,9 +137,9 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 
 For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
 
-- [ ] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
-- [ ] **Backend listens for WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **Frontend makes WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **Data sent over WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **WebSocket data displayed** - I did not complete this part of the deliverable.
-- [ ] **Application is fully functional** - I did not complete this part of the deliverable.
+- [x] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
+- [x] **Backend listens for WebSocket connection** - Backend waits for WebSocket connection request from client.
+- [x] **Frontend makes WebSocket connection** - Frontend requests WebSocket connection from server.
+- [x] **Data sent over WebSocket connection** - Subscription requests are made for resources by id and server transmits update notifications.
+- [x] **WebSocket data displayed** - WebSocket data is used to trigger a requery of the api displaying new info on page.
+- [x] **Application is fully functional** - App is fully functional.
