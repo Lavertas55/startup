@@ -20,6 +20,7 @@ function createUpdateHub() {
         subscribe(socket, entity, id) {
             if (!allowedEntities.has(entity)) return false;
             if (typeof id !== 'string' || id.length === 0 || id.length > 128) return false;
+            if (id === '*' && entity !== 'student') return false;
 
             const key = getPoolKey(entity, id);
             if (socket.subscriptions.has(key)) return true;
@@ -38,11 +39,16 @@ function createUpdateHub() {
         publish(entity, id) {
             if (!allowedEntities.has(entity) || typeof id !== 'string' || id.length === 0) return;
 
-            const pool = subscriberPools.get(getPoolKey(entity, id));
-            if (!pool) return;
+            const sockets = new Set(subscriberPools.get(getPoolKey(entity, id)) || []);
+            if (entity === 'student') {
+                for (const socket of subscriberPools.get(getPoolKey('student', '*')) || []) {
+                    sockets.add(socket);
+                }
+            }
+            if (sockets.size === 0) return;
 
             const message = JSON.stringify({ type: 'changed', entity, id });
-            for (const socket of pool) {
+            for (const socket of sockets) {
                 if (socket.readyState === 1) socket.send(message);
             }
         }
