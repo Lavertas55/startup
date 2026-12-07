@@ -3,9 +3,17 @@ import React from 'react';
 
 import { Link } from 'react-router-dom';
 import Button from 'react-bootstrap/Button';
+import { useWebSocketSubscription } from '../../utils/websocket-client';
 
 export function CourseTable({ onToggle, refreshKey }) {
     const [courses, setCourses] = React.useState([]);
+    const [webSocketRefreshKey, setWebSocketRefreshKey] = React.useState(0);
+
+    const handleCourseUpdate = React.useCallback(() => {
+        setWebSocketRefreshKey((key) => key + 1);
+    }, []);
+
+    useWebSocketSubscription('course', '*', handleCourseUpdate);
 
     React.useEffect(() => {
         apiFetch('/api/course')
@@ -13,7 +21,7 @@ export function CourseTable({ onToggle, refreshKey }) {
             .then(({ courses }) => {
                 setCourses(courses);
             });
-    }, [refreshKey]);
+    }, [refreshKey, webSocketRefreshKey]);
 
     const courseRows = [];
     if (courses.length) {

@@ -45,7 +45,8 @@ export function createWebSocketClient() {
 
             const matchesSubscription = message.entity === activeSubscription.entity &&
                 (message.id === activeSubscription.id ||
-                    (activeSubscription.entity === 'student' && activeSubscription.id === '*'));
+                    (activeSubscription.id === '*' &&
+                        ['course', 'student'].includes(activeSubscription.entity)));
 
             if (message.type === 'changed' && matchesSubscription) {
                 activeSubscription.onChange(message);
