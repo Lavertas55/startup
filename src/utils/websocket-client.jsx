@@ -43,9 +43,11 @@ export function createWebSocketClient() {
                 return;
             }
 
-            if (message.type === 'changed' &&
-                message.entity === activeSubscription.entity &&
-                message.id === activeSubscription.id) {
+            const matchesSubscription = message.entity === activeSubscription.entity &&
+                (message.id === activeSubscription.id ||
+                    (activeSubscription.entity === 'student' && activeSubscription.id === '*'));
+
+            if (message.type === 'changed' && matchesSubscription) {
                 activeSubscription.onChange(message);
             }
         }
